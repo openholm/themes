@@ -1,0 +1,9 @@
+{{/* The frame (theme reference, "The frame"): what a module's page, the blog's first, is printed between, and what
+the theme's own page is printed between too. frame/start runs from the doctype to the open <main>: it reads
+.Data.Translations (a page and every blog view have it) for the language switcher. seo is required by this theme, so
+its head is called directly; it prints the feed links of a blog page. frame/end closes <main>, the footer and the
+document. */}}
+{{define "frame/start"}}{{ template "layout/start" . }}{{ template "seo/head" . }}
+{{ template "layout/assets" . }}{{ template "layout/band" . }}<main>
+{{ template "layout/langs" . }}{{end}}
+{{define "frame/end"}}{{ template "layout/end" . }}{{end}}

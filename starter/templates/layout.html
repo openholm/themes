@@ -1,0 +1,32 @@
+{{/* Page frame. Every module the theme needs is required in theme.json, so the templates call their funcs and
+templates directly (a theme with optional modules puts those parts under modules/<module>/ and guards them with
+.ModuleOn, as the core's default does). */}}
+{{define "layout/start"}}<!doctype html>
+<html lang="{{ .Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{ .Favicons }}
+{{end}}
+{{/* The stylesheet, then the settings as CSS variables: accent is a setting, accentInk is derived in Go. */}}
+{{define "layout/assets"}}{{ assetTag "css/site.css" }}
+<style>:root{--accent:{{ .Setting "theme.accent" }};--accent-ink:{{ .Setting "theme.accentInk" }}}</style>
+{{ assetPreloads }}{{end}}
+{{/* Closes the head, opens the body, and puts the header band (name, menu) in the accent colour. */}}
+{{define "layout/band"}}</head>
+<body class="layout-{{ .Setting "theme.layout" }}">
+<header class="site-band">
+<div class="band-inner">
+<a class="site-name" href="{{ template "layout/home" . }}">{{ with .Media "general.logo" }}{{ img . "logo" "lazy" "alt=" "class=site-logo" "sizes=2rem" }}{{ end }}{{ .SiteName }}</a>
+{{ template "layout/nav" . }}
+</div>
+</header>
+{{end}}
+{{define "layout/end"}}</main>
+<footer class="site-footer">
+{{ with $.Menu "footer" }}<nav aria-label="{{ $.T "nav.footer" }}"><ul>{{ template "menu" . }}</ul></nav>
+{{ end }}<p>{{ .SiteName }}</p>
+</footer>
+</body>
+</html>{{end}}
+{{define "layout/home"}}{{ .URL .Locale "/" }}{{end}}

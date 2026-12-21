@@ -1,0 +1,6 @@
+{{/* empty: shown at / when no module answers there. starter requires pages, which answers / while it is on, so this
+shows only on a site where pages is off anyway (one switched to starter with the CLI). */}}
+{{define "empty"}}{{ template "layout/start" . }}<title>{{ .SiteName }}</title>
+{{ template "layout/assets" . }}{{ template "layout/band" . }}<main>
+<h1>{{ .T "empty.title" }}</h1>
+{{ template "layout/end" . }}{{end}}

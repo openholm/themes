@@ -1,0 +1,13 @@
+{
+  "label": "Pricing page",
+  "type": "pages.page",
+  "blocks": [
+    {"type": "hero", "data": {"title": "Simple pricing", "lead": "Pick the plan that fits, change it any time."}},
+    {"type": "starter-pricing", "data": {"plans": [
+      {"name": "Free", "price": "$0", "note": "For trying things out."},
+      {"name": "Pro", "price": "$12 a month", "note": "For one busy site."},
+      {"name": "Team", "price": "$39 a month", "note": "For several people."}
+    ]}},
+    {"type": "paragraph", "data": {"spans": [{"text": "Questions about a plan? Write to us and we will help."}]}}
+  ]
+}

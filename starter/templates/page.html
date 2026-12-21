@@ -1,0 +1,6 @@
+{{/* A page: the frame (seo head, accent header band), then the cover, the title (unless a hero brings its own h1) and
+the blocks. */}}
+{{define "page"}}{{ template "frame/start" . }}{{ with .Data.Cover }}<figure class="page-cover">{{ img . "cover" "sizes=(max-width: 42rem) calc(100vw - 2rem), 40rem" }}</figure>
+{{ end }}{{ if not (and $.Data.Blocks (eq (index $.Data.Blocks 0).Type "hero")) }}<h1 class="page-title">{{ $.Data.Title }}</h1>
+{{ end }}{{ with .Data.Blocks }}{{ renderBlocks . }}
+{{ end }}{{ template "frame/end" . }}{{end}}

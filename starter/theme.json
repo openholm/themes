@@ -1,0 +1,50 @@
+{
+  "id": "starter",
+  "name": "Starter",
+  "version": "0.1.6",
+  "description": "Small theme that uses every theme feature; the reference for new themes",
+  "requires": {
+    "core": "^0.1",
+    "modules": {"blocks": "^0.2", "content": "^0.2", "pages": "^0.1", "seo": "^0.1"}
+  },
+  "optional": {"blog": "^0.1", "taxonomy": "^0.2"},
+  "presets": {
+    "cover": "fill 1200x630 webp q80",
+    "card": "fill 800x500 webp q80",
+    "content": "fit 1200x webp q80",
+    "thumb": "fit 600x webp q75",
+    "logo": "fit 64x64 webp q80"
+  },
+  "menus": [{"slot": "header", "label": "Header"}, {"slot": "footer", "label": "Footer"}],
+  "settings": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "accent": {
+        "type": "string",
+        "title": "Accent colour",
+        "description": "The colour of the header band and of links, as #rrggbb.",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#5E43B5"
+      },
+      "layout": {
+        "type": "string",
+        "title": "Layout",
+        "description": "Wide fills more of the screen, narrow suits long text.",
+        "enum": ["wide", "narrow"],
+        "default": "wide"
+      }
+    }
+  },
+  "supports": {"blocks": {
+    "paragraph": "*",
+    "heading": "*",
+    "list": "*",
+    "image": "*",
+    "video": "*",
+    "hero": "*",
+    "section": "*",
+    "cards": "*",
+    "latest-posts": "*"
+  }}
+}

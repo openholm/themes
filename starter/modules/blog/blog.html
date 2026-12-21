@@ -1,0 +1,81 @@
+{{/* The blog's pages in starter's look. They live in modules/blog/ because they call the blog's templates (and are
+parsed only when the blog is in the build); the frame comes from the blog's own blog/start and blog/end, which call
+starter's frame/start and frame/end. Each page replaces the module's default of its chain name and keeps its class
+names, so the stylesheet (site.css, section "The blog") styles the module's parts too (cards, pager, author card),
+which are called as they are. A page's title is a .page-title, as on a pages entry. */}}
+
+{{/* The feed: the pages entry "blog" heads it (its blocks print on page 1 only), then the posts and the pager; the
+category tree is an aside beside them (below them on a narrow layout or screen). */}}
+{{define "page/blog.index"}}{{ template "blog/start" . }}<div class="blog-feed{{ if .Data.Categories }} has-tree{{ end }}">
+<div class="blog-feed-main">
+{{ $hero := false }}{{ if eq .Data.Pager.Page 1 }}{{ with .Data.Page }}{{ with .Blocks }}{{ if eq (index . 0).Type "hero" }}{{ $hero = true }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{ if not $hero }}<h1 class="page-title">{{ .Data.Title }}</h1>
+{{ end }}{{ if eq .Data.Pager.Page 1 }}{{ with .Data.Page }}{{ with .Blocks }}{{ renderBlocks . }}
+{{ end }}{{ end }}{{ end }}{{ template "blog/cards" . }}{{ template "blog/pager" . }}</div>
+{{ template "starter/category-tree" . }}{{ template "blog/jsonld" . }}</div>
+{{ template "blog/end" . }}{{end}}
+
+{{/* The category tree aside of the feed and of a category page (.Data.Categories of the view; a tag page has none, so
+it prints nothing): the whole tree with the counts. The current category is the one whose address is the current
+language's entry of .Data.Translations; on the feed none is. A category without a live row in the language has no link. */}}
+{{define "starter/category-tree"}}{{ with .Data.Categories }}{{ $cur := "" }}{{ range $.Data.Translations }}{{ if .Current }}{{ $cur = .URL }}{{ end }}{{ end -}}
+<nav class="category-tree" aria-labelledby="category-tree-title">
+<h2 class="category-tree-title" id="category-tree-title">{{ $.T "categories.title" }}</h2>
+<ul>
+{{ range . }}<li style="--depth:{{ .Depth }}">{{ if .URL }}<a href="{{ .URL }}"{{ if eq .URL $cur }} aria-current="page"{{ end }}>{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }} <span class="category-count">{{ .Count }}</span></li>
+{{ end }}</ul>
+</nav>
+{{ end }}{{end}}
+
+{{/* A post: cover, title, meta line (date, reading time, category path), summary, body, tags, author card, then the
+related cards. */}}
+{{define "page/blog.post"}}{{ template "blog/start" . }}<article class="post">
+{{ with .Data.Cover }}<figure class="post-cover page-cover">{{ img . "cover" "sizes=(max-width: 42rem) calc(100vw - 2rem), 40rem" }}</figure>
+{{ end }}<h1 class="page-title">{{ .Data.Title }}</h1>
+<p class="post-meta">{{ template "blog/date" .Data }}{{ with .Data.ReadingTime }} · <span class="reading-time">{{ $.T "blog.minutes" . }}</span>{{ end }}{{ with .Data.Category }} · <span class="post-category">{{ range $.Data.Crumbs }}{{ template "blog/term" . }} › {{ end }}{{ template "blog/term" . }}</span>{{ end }}</p>
+{{ with .Data.Summary }}<p class="post-summary">{{ . }}</p>
+{{ end }}{{ with .Data.Blocks }}{{ renderBlocks . }}
+{{ end }}{{ with .Data.Tags }}<ul class="post-tags" aria-label="{{ $.T "blog.tags" }}">
+{{ range . }}<li>{{ template "blog/term" . }}</li>
+{{ end }}</ul>
+{{ end }}{{ with .Data.Author }}{{ template "blog/author" . }}
+{{ end }}</article>
+{{ with .Data.Related }}<section class="post-related">
+<h2>{{ $.T "blog.related" }}</h2>
+<ul class="post-list">
+{{ range . }}{{ template "blog/card-h3" . }}{{ end }}</ul>
+</section>
+{{ end }}{{ template "blog/jsonld" . }}{{ template "blog/end" . }}{{end}}
+
+{{/* A tag and a category share one page (.Data is a blog.TermView): crumbs above a category, its title and
+description, the child categories as chips, then the posts, and beside them the category tree (a category only). */}}
+{{define "page/blog.tag"}}{{ template "blog/term-page" . }}{{end}}
+{{define "page/blog.category"}}{{ template "blog/term-page" . }}{{end}}
+
+{{define "blog/term-page"}}{{ template "blog/start" . }}<div class="blog-term blog-{{ .Data.Kind }}{{ if .Data.Categories }} has-tree{{ end }}">
+<div class="blog-term-main">
+{{ with .Data.Crumbs }}<nav class="term-crumbs" aria-label="{{ $.T "blog.breadcrumbs" }}">{{ range . }}{{ template "blog/term" . }} › {{ end }}</nav>
+{{ end }}<h1 class="page-title">{{ .Data.Title }}</h1>
+{{ with .Data.Description }}<p class="term-description">{{ . }}</p>
+{{ end }}{{ with .Data.Children }}<ul class="term-children" aria-label="{{ $.T "blog.subcategories" }}">
+{{ range . }}<li>{{ template "blog/term" . }}</li>
+{{ end }}</ul>
+{{ end }}{{ template "blog/cards" . }}{{ template "blog/pager" . }}</div>
+{{ template "starter/category-tree" . }}</div>
+{{ template "blog/end" . }}{{end}}
+
+{{/* An author: photo, name (the h1), role, bio and links, then their posts. */}}
+{{define "page/blog.author"}}{{ template "blog/start" . }}<div class="blog-author">
+<header class="author-profile">
+{{ with .Data.Photo }}<span class="author-photo">{{ img . "thumb" "sizes=6rem" }}</span>
+{{ end }}<div class="author-text">
+<h1 class="author-name page-title">{{ .Data.Name }}</h1>
+{{ with .Data.Role }}<p class="author-role">{{ . }}</p>
+{{ end }}{{ with .Data.Bio }}<p class="author-bio">{{ . }}</p>
+{{ end }}{{ with .Data.Links }}<ul class="author-links">
+{{ range . }}<li><a href="{{ .URL }}" rel="me">{{ .Label }}</a></li>
+{{ end }}</ul>
+{{ end }}</div>
+</header>
+{{ template "blog/cards" . }}{{ template "blog/pager" . }}{{ template "blog/jsonld" . }}</div>
+{{ template "blog/end" . }}{{end}}
