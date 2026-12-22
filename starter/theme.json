@@ -1,7 +1,7 @@
 {
   "id": "starter",
   "name": "Starter",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Small theme that uses every theme feature; the reference for new themes",
   "requires": {
     "core": "^0.1",

@@ -1,8 +1,8 @@
 {{/* cols comes from the Go prepare step (theme.go): the number of plans. */}}
 {{define "block/starter-pricing"}}<section class="pricing" style="--cols:{{ .Data.cols }}"{{ if .Anchor }} id="{{ .Anchor }}"{{ end }}>
-{{ range .Data.plans }}<article class="plan">
-<h3 class="plan-name">{{ .name }}</h3>
-<p class="plan-price">{{ .price }}</p>
-{{ with .note }}<p class="plan-note">{{ . }}</p>
+{{ range $it := .Data.plans }}<article class="plan">
+<h3{{ field . "name" }} class="plan-name">{{ .name }}</h3>
+<p{{ field . "price" }} class="plan-price">{{ .price }}</p>
+{{ with .note }}<p{{ field $it "note" }} class="plan-note">{{ . }}</p>
 {{ end }}</article>
 {{ end }}</section>{{end}}

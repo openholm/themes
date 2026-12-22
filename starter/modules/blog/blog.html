@@ -30,10 +30,10 @@ language's entry of .Data.Translations; on the feed none is. A category without 
 {{/* A post: cover, title, meta line (date, reading time, category path), summary, body, tags, author card, then the
 related cards. */}}
 {{define "page/blog.post"}}{{ template "blog/start" . }}<article class="post">
-{{ with .Data.Cover }}<figure class="post-cover page-cover">{{ img . "cover" "sizes=(max-width: 42rem) calc(100vw - 2rem), 40rem" }}</figure>
-{{ end }}<h1 class="page-title">{{ .Data.Title }}</h1>
+{{ with .Data.Cover }}<figure{{ field $ "cover" }} class="post-cover page-cover">{{ img . "cover" "sizes=(max-width: 42rem) calc(100vw - 2rem), 40rem" }}</figure>
+{{ end }}<h1{{ field $ "title" }} class="page-title">{{ .Data.Title }}</h1>
 <p class="post-meta">{{ template "blog/date" .Data }}{{ with .Data.ReadingTime }} · <span class="reading-time">{{ $.T "blog.minutes" . }}</span>{{ end }}{{ with .Data.Category }} · <span class="post-category">{{ range $.Data.Crumbs }}{{ template "blog/term" . }} › {{ end }}{{ template "blog/term" . }}</span>{{ end }}</p>
-{{ with .Data.Summary }}<p class="post-summary">{{ . }}</p>
+{{ with .Data.Summary }}<p{{ field $ "summary" }} class="post-summary">{{ . }}</p>
 {{ end }}{{ with .Data.Blocks }}{{ renderBlocks . }}
 {{ end }}{{ with .Data.Tags }}<ul class="post-tags" aria-label="{{ $.T "blog.tags" }}">
 {{ range . }}<li>{{ template "blog/term" . }}</li>
@@ -55,8 +55,8 @@ description, the child categories as chips, then the posts, and beside them the 
 {{define "blog/term-page"}}{{ template "blog/start" . }}<div class="blog-term blog-{{ .Data.Kind }}{{ if .Data.Categories }} has-tree{{ end }}">
 <div class="blog-term-main">
 {{ with .Data.Crumbs }}<nav class="term-crumbs" aria-label="{{ $.T "blog.breadcrumbs" }}">{{ range . }}{{ template "blog/term" . }} › {{ end }}</nav>
-{{ end }}<h1 class="page-title">{{ .Data.Title }}</h1>
-{{ with .Data.Description }}<p class="term-description">{{ . }}</p>
+{{ end }}<h1{{ field $ "title" }} class="page-title">{{ .Data.Title }}</h1>
+{{ with .Data.Description }}<p{{ field $ "description" }} class="term-description">{{ . }}</p>
 {{ end }}{{ with .Data.Children }}<ul class="term-children" aria-label="{{ $.T "blog.subcategories" }}">
 {{ range . }}<li>{{ template "blog/term" . }}</li>
 {{ end }}</ul>
@@ -67,11 +67,11 @@ description, the child categories as chips, then the posts, and beside them the 
 {{/* An author: photo, name (the h1), role, bio and links, then their posts. */}}
 {{define "page/blog.author"}}{{ template "blog/start" . }}<div class="blog-author">
 <header class="author-profile">
-{{ with .Data.Photo }}<span class="author-photo">{{ img . "thumb" "sizes=6rem" }}</span>
+{{ with .Data.Photo }}<span{{ field $ "photo" }} class="author-photo">{{ img . "thumb" "sizes=6rem" }}</span>
 {{ end }}<div class="author-text">
-<h1 class="author-name page-title">{{ .Data.Name }}</h1>
-{{ with .Data.Role }}<p class="author-role">{{ . }}</p>
-{{ end }}{{ with .Data.Bio }}<p class="author-bio">{{ . }}</p>
+<h1{{ field $ "title" }} class="author-name page-title">{{ .Data.Name }}</h1>
+{{ with .Data.Role }}<p{{ field $ "role" }} class="author-role">{{ . }}</p>
+{{ end }}{{ with .Data.Bio }}<p{{ field $ "bio" }} class="author-bio">{{ . }}</p>
 {{ end }}{{ with .Data.Links }}<ul class="author-links">
 {{ range . }}<li><a href="{{ .URL }}" rel="me">{{ .Label }}</a></li>
 {{ end }}</ul>

@@ -9,8 +9,10 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/uptrace/bun"
 
@@ -18,6 +20,7 @@ import (
 	"openholm.com/core/auth"
 	"openholm.com/core/config"
 	"openholm.com/core/module"
+	"openholm.com/core/preview"
 	"openholm.com/core/site"
 	"openholm.com/core/themetest"
 	"openholm.com/modules/blocks"
@@ -606,7 +609,7 @@ func TestStarterManifestAndStyles(t *testing.T) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		t.Fatal(err)
 	}
-	if m.Version != "0.1.6" || m.Optional["blog"] != "^0.1" || m.Optional["taxonomy"] != "^0.2" || m.Requires.Modules["seo"] == "" {
+	if m.Version != "0.1.7" || m.Optional["blog"] != "^0.1" || m.Optional["taxonomy"] != "^0.2" || m.Requires.Modules["seo"] == "" {
 		t.Errorf("manifest = %+v", m)
 	}
 	css, err := fs.ReadFile(files, "assets/css/site.css")
@@ -660,4 +663,33 @@ func TestStarterThemeCheck(t *testing.T) {
 	for _, withBlog := range []bool{false, true} {
 		themetest.Check(t, newEnvWith(t, withBlog).app, "starter")
 	}
+}
+
+// The preview's marks: a click on a text of the theme's own templates goes to its field.
+func TestStarterPreviewMarks(t *testing.T) {
+	e := newEnv(t)
+	check := func(typ, slug, path, fields string, data json.RawMessage, want ...string) {
+		t.Helper()
+		var bs []blocks.Block
+		if data != nil {
+			bs = append(bs, blocks.Block{Type: "starter-pricing", Data: data})
+		}
+		en, err := e.c.Put(context.Background(), content.PutInput{SiteID: e.site.ID, Type: typ, Locale: "en", Slug: slug,
+			Status: "published", Fields: json.RawMessage(fields), Blocks: bs})
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := preview.NewStore(e.db, time.Now).Create(context.Background(), e.site.ID, typ, en.ID, preview.KindPanel, time.Hour, 0, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		marks := themetest.CheckMarks(t, e.body(t, path), e.body(t, "/_preview/"+raw), json.RawMessage(fields), data)
+		if !slices.Equal(marks, want) {
+			t.Errorf("%s: marks %q, want %q", path, marks, want)
+		}
+	}
+	check("pages.page", "plans", "/plans", `{"title":"Plans"}`, json.RawMessage(`{"plans":[{"name":"One","price":"$1"},{"name":"Two","price":"$2","note":"N"}]}`),
+		"/title", "/plans/0/name", "/plans/0/price", "/plans/1/name", "/plans/1/price", "/plans/1/note")
+	check("blog.post", "hello", "/blog/hello", `{"title":"Hello","summary":"Short"}`, nil, "/title", "/summary")
+	check("blog.author", "ann", "/blog/author/ann", `{"title":"Ann","role":"Editor","bio":"Writes"}`, nil, "/title", "/role", "/bio")
 }
