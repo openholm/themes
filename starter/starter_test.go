@@ -698,6 +698,10 @@ func TestFooterOrganization(t *testing.T) {
 	footer := body[strings.Index(body, `class="site-footer"`):]
 	wantIn(t, footer, `class="site-org"`, `<address>1 Main St, Kyiv</address>`, `href="tel:&#43;380440000000"`, `Mon–Fri 09:00–18:00`, `Sat–Sun Closed`)
 
+	// The theme supports the module's Contacts block.
+	e.put(t, "contacts", blocks.Block{Type: "org-contacts", Data: json.RawMessage(`{"heading":"Find us"}`)})
+	wantIn(t, e.get("/contacts").Body.String(), `<section class="org-contacts">`, `<h2>Find us</h2>`)
+
 	plain := newEnvWith(t, false)
 	plain.put(t, "plans", pricing("Free"))
 	if b := plain.get("/plans").Body.String(); strings.Contains(b, "site-org") {

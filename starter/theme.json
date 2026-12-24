@@ -45,6 +45,7 @@
     "hero": "*",
     "section": "*",
     "cards": "*",
-    "latest-posts": "*"
+    "latest-posts": "*",
+    "org-contacts": "*"
   }}
 }
