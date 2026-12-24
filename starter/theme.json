@@ -1,13 +1,13 @@
 {
   "id": "starter",
   "name": "Starter",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Small theme that uses every theme feature; the reference for new themes",
   "requires": {
     "core": "^0.1",
     "modules": {"blocks": "^0.2", "content": "^0.2", "pages": "^0.1", "seo": "^0.1"}
   },
-  "optional": {"blog": "^0.1", "taxonomy": "^0.2"},
+  "optional": {"blog": "^0.1", "organization": "^0.1", "taxonomy": "^0.2"},
   "presets": {
     "cover": "fill 1200x630 webp q80",
     "card": "fill 800x500 webp q80",

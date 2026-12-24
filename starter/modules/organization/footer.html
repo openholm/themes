@@ -1,0 +1,10 @@
+{{/* The business in the footer: the first location's address, phones and opening hours, else the business's phones.
+It lives in modules/organization/ because it calls org, so it is parsed only when the organization module is in the
+build; layout/end includes it while the module is on. org is nil on a site published by a person: nothing shows. */}}
+{{define "organization/footer"}}{{ with org . }}<div class="site-org">
+{{ with .Locations }}{{ with index . 0 }}{{ with .Address }}<address>{{ . }}</address>
+{{ end }}{{ template "organization/phones" .Phones }}{{ with .Hours }}<p class="site-hours">{{ range $i, $h := . }}{{ if $i }} · {{ end }}{{ $h.Days }} {{ if $h.Closed }}{{ $.T "organization.closed" }}{{ else }}{{ $h.Time }}{{ end }}{{ end }}</p>
+{{ end }}{{ end }}{{ else }}{{ template "organization/phones" .Phones }}{{ end }}</div>
+{{ end }}{{end}}
+{{define "organization/phones"}}{{ with . }}<p class="site-phones">{{ range $i, $p := . }}{{ if $i }} · {{ end }}<a href="{{ $p.Href }}">{{ $p.Number }}</a>{{ end }}</p>
+{{ end }}{{end}}

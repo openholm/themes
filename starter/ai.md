@@ -18,6 +18,8 @@ theme is made.
 - One block of its own, a pricing row of up to 6 plans (name, price text, note), and one page starter that uses it.
 - The page frame that blog pages are printed in, and its own blog pages: the feed and category pages with a
   category tree beside them, post, tag and author pages; they appear only when the blog is in the build.
+- The business's address, phones and opening hours in the footer, when the organization module is in the build and
+  the site is published by an organization.
 - Theme settings: an accent colour (with a readable text colour computed for it) and a wide or narrow layout.
 - 404 and "no content yet" pages; English and Ukrainian interface texts.
 - A README that walks through each file as an example of the theme contract.

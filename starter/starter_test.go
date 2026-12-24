@@ -26,6 +26,7 @@ import (
 	"openholm.com/modules/blocks"
 	"openholm.com/modules/blog"
 	"openholm.com/modules/content"
+	"openholm.com/modules/organization"
 	"openholm.com/modules/pages"
 	"openholm.com/modules/seo"
 	"openholm.com/modules/taxonomy"
@@ -58,7 +59,12 @@ type caller func(method, path string, body any) *httptest.ResponseRecorder
 func newEnv(t *testing.T) env { return newEnvWith(t, true) }
 
 // newEnvWith builds the stack with or without taxonomy and blog: starter works either way.
-func newEnvWith(t *testing.T, withBlog bool) env {
+func newEnvWith(t *testing.T, withBlog bool) env { return build(t, withBlog, false) }
+
+// newEnvOrg builds the stack without the blog and with the organization module.
+func newEnvOrg(t *testing.T) env { return build(t, false, true) }
+
+func build(t *testing.T, withBlog, withOrg bool) env {
 	t.Helper()
 	prev := slog.Default()
 	slog.SetDefault(slog.New(slog.NewTextHandler(io.Discard, nil)))
@@ -71,6 +77,9 @@ func newEnvWith(t *testing.T, withBlog bool) env {
 	if withBlog {
 		e.tax = taxonomy.New(e.c)
 		parts = append(parts, e.tax, blog.New(e.c, e.tax))
+	}
+	if withOrg {
+		parts = append(parts, organization.New(e.c))
 	}
 	a, err := app.New(context.Background(), cfg, parts...)
 	if err != nil {
@@ -593,7 +602,7 @@ func TestStarterWithoutBlog(t *testing.T) {
 	}
 }
 
-// The manifest names the blog and taxonomy as optional modules, and the stylesheet styles every class the blog
+// The manifest names the blog, taxonomy and organization as optional modules, and the stylesheet styles every class the blog
 // reference documents.
 func TestStarterManifestAndStyles(t *testing.T) {
 	files := New().Files()
@@ -609,7 +618,8 @@ func TestStarterManifestAndStyles(t *testing.T) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		t.Fatal(err)
 	}
-	if m.Version != "0.1.7" || m.Optional["blog"] != "^0.1" || m.Optional["taxonomy"] != "^0.2" || m.Requires.Modules["seo"] == "" {
+	if m.Version != "0.1.8" || m.Optional["blog"] != "^0.1" || m.Optional["taxonomy"] != "^0.2" || m.Optional["organization"] != "^0.1" ||
+		m.Requires.Modules["seo"] == "" {
 		t.Errorf("manifest = %+v", m)
 	}
 	css, err := fs.ReadFile(files, "assets/css/site.css")
@@ -620,7 +630,7 @@ func TestStarterManifestAndStyles(t *testing.T) {
 		"author-profile", "author-photo", "author-name", "author-role", "author-bio", "author-links", "post", "post-cover", "post-summary",
 		"post-meta", "post-tags", "author-card", "post-related", "post-list", "post-card", "post-card-cover", "post-card-title",
 		"post-card-summary", "blog-empty", "pager", "pager-page", "latest-posts", "latest-posts-title", "latest-posts-more",
-		"category-tree", "category-count"} {
+		"category-tree", "category-count", "site-org"} {
 		if !strings.Contains(string(css), "."+class) {
 			t.Errorf("site.css does not style .%s", class)
 		}
@@ -662,6 +672,36 @@ func TestStarterStringsInStep(t *testing.T) {
 func TestStarterThemeCheck(t *testing.T) {
 	for _, withBlog := range []bool{false, true} {
 		themetest.Check(t, newEnvWith(t, withBlog).app, "starter")
+	}
+	themetest.Check(t, newEnvOrg(t).app, "starter")
+}
+
+// rawSetting stores a settings group of the site before its first page is served (no cache to drop yet); an env
+// without the blog has no admin caller for setting.
+func (e env) rawSetting(t *testing.T, grp, value string) {
+	t.Helper()
+	if _, err := e.db.ExecContext(context.Background(), `INSERT INTO core_settings (site_id, grp, value, updated_at)
+		VALUES (?, ?, ?, '2026-12-24T10:00:00Z')`, e.site.ID, grp, value); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// With the organization module and an organization publisher, the footer shows the first location's address, phone
+// and hours; without it, nothing of the kind.
+func TestFooterOrganization(t *testing.T) {
+	e := newEnvOrg(t)
+	e.rawSetting(t, "seo", `{"publisher":"organization"}`)
+	e.rawSetting(t, "organization", `{"locations":[{"key":"main","street":{"en":"1 Main St"},"city":{"en":"Kyiv"},
+		"phones":[{"number":"+380 44 000 00 00"}],"hours":[{"days":["mo","tu","we","th","fr"],"opens":"09:00","closes":"18:00"}]}]}`)
+	e.put(t, "plans", pricing("Free"))
+	body := e.get("/plans").Body.String()
+	footer := body[strings.Index(body, `class="site-footer"`):]
+	wantIn(t, footer, `class="site-org"`, `<address>1 Main St, Kyiv</address>`, `href="tel:&#43;380440000000"`, `Mon–Fri 09:00–18:00`, `Sat–Sun Closed`)
+
+	plain := newEnvWith(t, false)
+	plain.put(t, "plans", pricing("Free"))
+	if b := plain.get("/plans").Body.String(); strings.Contains(b, "site-org") {
+		t.Errorf("footer without the module:\n%s", b)
 	}
 }
 

@@ -111,3 +111,8 @@ the blog module's (class names in its README and the theme reference); this is s
 .latest-posts-title { margin: 0 0 0.25rem; font-size: 1.4rem; }
 .latest-posts .post-list { margin-top: 1rem; }
 .latest-posts-more { margin: 0; text-align: right; }
+
+/* The business in the footer (modules/organization/footer.html). */
+.site-org { margin: 0.75rem 0; }
+.site-org address { font-style: normal; }
+.site-org p { margin: 0.25rem 0; }

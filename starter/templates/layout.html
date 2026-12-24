@@ -25,7 +25,7 @@ templates directly (a theme with optional modules puts those parts under modules
 {{define "layout/end"}}</main>
 <footer class="site-footer">
 {{ with $.Menu "footer" }}<nav aria-label="{{ $.T "nav.footer" }}"><ul>{{ template "menu" . }}</ul></nav>
-{{ end }}<p>{{ .SiteName }}</p>
+{{ end }}{{ if and ($.ModuleOn "organization") (defined "organization/footer") }}{{ include "organization/footer" . }}{{ end }}<p>{{ .SiteName }}</p>
 </footer>
 </body>
 </html>{{end}}
